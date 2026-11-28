@@ -60,7 +60,7 @@ fun registerUser(
     val requestBody = builder.build()
 
     val request = Request.Builder()
-        .url("https://fati-api.alertaraqc.com/api/register")
+        .url("${com.fati_market.MarketplaceApi.BASE_URL}/register")
         .header("Accept", "application/json")
         .header("X-Requested-With", "XMLHttpRequest")
         .post(requestBody)

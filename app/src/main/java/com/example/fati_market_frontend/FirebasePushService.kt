@@ -34,7 +34,7 @@ import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 
-private const val API_BASE = "https://fati-api.alertaraqc.com/api"
+private const val API_BASE = MarketplaceApi.BASE_URL
 private const val TAG = "FatiPushService"
 private const val CHANNEL_ID = "fati_chat_messages"
 

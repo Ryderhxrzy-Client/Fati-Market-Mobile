@@ -2044,7 +2044,7 @@ internal data class Category(val id: Int, val name: String)
 
 private fun fetchCategories(token: String): List<Category> {
     val request = Request.Builder()
-        .url("https://fati-api.alertaraqc.com/api/categories")
+        .url("${MarketplaceApi.BASE_URL}/categories")
         .header("Authorization", "Bearer $token")
         .header("Accept", "application/json")
         .get()
@@ -2076,7 +2076,7 @@ private fun fetchCategories(token: String): List<Category> {
 
 private fun fetchItems(token: String, status: String): List<Item> {
     val request = Request.Builder()
-        .url("https://fati-api.alertaraqc.com/api/items?status=$status")
+        .url("${MarketplaceApi.BASE_URL}/items?status=$status")
         .header("Authorization", "Bearer $token")
         .header("Accept", "application/json")
         .get()
@@ -2325,7 +2325,7 @@ private fun submitItem(
     val body = builder.build()
 
     val request = Request.Builder()
-        .url("https://fati-api.alertaraqc.com/api/items")
+        .url("${MarketplaceApi.BASE_URL}/items")
         .header("Authorization", "Bearer $token")
         .header("Accept", "application/json")
         .post(body)
@@ -2380,7 +2380,7 @@ private fun updateItem(
     val body = builder.build()
 
     val request = Request.Builder()
-        .url("https://fati-api.alertaraqc.com/api/items/$itemId")
+        .url("${MarketplaceApi.BASE_URL}/items/$itemId")
         .header("Authorization", "Bearer $token")
         .header("Accept", "application/json")
         .post(body)
@@ -2416,7 +2416,7 @@ private fun updateItem(
 
 private fun deleteItem(token: String, itemId: Int): Boolean {
     val request = Request.Builder()
-        .url("https://fati-api.alertaraqc.com/api/items/$itemId")
+        .url("${MarketplaceApi.BASE_URL}/items/$itemId")
         .header("Authorization", "Bearer $token")
         .header("Accept", "application/json")
         .delete()
@@ -2430,7 +2430,7 @@ private fun deleteItem(token: String, itemId: Int): Boolean {
 
 private fun fetchFavoriteIds(token: String): Set<Int> {
     val request = Request.Builder()
-        .url("https://fati-api.alertaraqc.com/api/favorites")
+        .url("${MarketplaceApi.BASE_URL}/favorites")
         .header("Authorization", "Bearer $token")
         .header("Accept", "application/json")
         .get()
@@ -2452,7 +2452,7 @@ private fun fetchFavoriteIds(token: String): Set<Int> {
 
 private fun fetchFavoriteItems(token: String): List<Item> {
     val request = Request.Builder()
-        .url("https://fati-api.alertaraqc.com/api/favorites")
+        .url("${MarketplaceApi.BASE_URL}/favorites")
         .header("Authorization", "Bearer $token")
         .header("Accept", "application/json")
         .get()
@@ -2475,7 +2475,7 @@ private fun fetchFavoriteItems(token: String): List<Item> {
 internal fun addFavorite(token: String, itemId: Int): Boolean {
     val body = "{\"item_id\":$itemId}".toRequestBody("application/json".toMediaType())
     val request = Request.Builder()
-        .url("https://fati-api.alertaraqc.com/api/favorites")
+        .url("${MarketplaceApi.BASE_URL}/favorites")
         .header("Authorization", "Bearer $token")
         .header("Accept", "application/json")
         .post(body)
@@ -2487,7 +2487,7 @@ internal fun addFavorite(token: String, itemId: Int): Boolean {
 
 internal fun removeFavorite(token: String, itemId: Int): Boolean {
     val request = Request.Builder()
-        .url("https://fati-api.alertaraqc.com/api/favorites/$itemId")
+        .url("${MarketplaceApi.BASE_URL}/favorites/$itemId")
         .header("Authorization", "Bearer $token")
         .header("Accept", "application/json")
         .delete()
@@ -2499,7 +2499,7 @@ internal fun removeFavorite(token: String, itemId: Int): Boolean {
 
 internal fun checkFavorite(token: String, itemId: Int): Boolean {
     val request = Request.Builder()
-        .url("https://fati-api.alertaraqc.com/api/favorites/$itemId/check")
+        .url("${MarketplaceApi.BASE_URL}/favorites/$itemId/check")
         .header("Authorization", "Bearer $token")
         .header("Accept", "application/json")
         .get()
@@ -2518,7 +2518,7 @@ internal fun checkFavorite(token: String, itemId: Int): Boolean {
 
 internal fun fetchItemDetail(token: String, itemId: Int): Item? {
     val request = Request.Builder()
-        .url("https://fati-api.alertaraqc.com/api/items/$itemId")
+        .url("${MarketplaceApi.BASE_URL}/items/$itemId")
         .header("Authorization", "Bearer $token")
         .header("Accept", "application/json")
         .get()
@@ -2535,7 +2535,7 @@ internal fun fetchItemDetail(token: String, itemId: Int): Item? {
 internal fun sendMessageToAdmin(token: String, itemId: Int, message: String): Boolean {
     val payload = "{\"receiver_id\":1,\"message\":${JSONObject.quote(message)}}"
     val request = Request.Builder()
-        .url("https://fati-api.alertaraqc.com/api/messages/$itemId")
+        .url("${MarketplaceApi.BASE_URL}/messages/$itemId")
         .header("Authorization", "Bearer $token")
         .header("Accept", "application/json")
         .header("Content-Type", "application/json")

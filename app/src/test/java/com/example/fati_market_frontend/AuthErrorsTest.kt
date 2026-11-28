@@ -58,7 +58,7 @@ class AuthErrorsTest {
 
     @Test
     fun `no route to the server is reported as an internet problem`() {
-        val message = describeNetworkFailure(UnknownHostException("Unable to resolve host \"fati-api.alertaraqc.com\""))
+        val message = describeNetworkFailure(UnknownHostException("Unable to resolve host \"fati-market-backend-production-fxmr3v.laravel.cloud\""))
 
         assertTrue(message.contains("Could not reach the Fati Market server"))
         assertTrue(message.contains("internet connection"))

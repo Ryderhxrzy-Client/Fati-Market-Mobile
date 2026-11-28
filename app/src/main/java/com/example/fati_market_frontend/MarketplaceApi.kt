@@ -19,7 +19,9 @@ import java.util.concurrent.TimeUnit
  */
 internal object MarketplaceApi {
 
-    const val BASE_URL = "https://fati-api.alertaraqc.com/api"
+    const val HOST_URL = "https://fati-market-backend-production-fxmr3v.laravel.cloud"
+    const val BASE_URL = "$HOST_URL/api"
+    const val WEBSITE_URL = "https://fati-market-website-production-lzkaic.laravel.cloud"
 
     private val client = OkHttpClient.Builder()
         .connectTimeout(30, TimeUnit.SECONDS)
@@ -120,8 +122,8 @@ internal object MarketplaceApi {
         successUrl: String? = null,
         cancelUrl: String? = null,
     ): Result<PayMongoCheckoutResponse> {
-        val finalSuccessUrl = successUrl ?: "https://ofelia.alertaraqc.com/payment/success?transaction_id=$transactionId"
-        val finalCancelUrl = cancelUrl ?: "https://ofelia.alertaraqc.com/payment/cancel?transaction_id=$transactionId"
+        val finalSuccessUrl = successUrl ?: "$WEBSITE_URL/payment/success?transaction_id=$transactionId"
+        val finalCancelUrl = cancelUrl ?: "$WEBSITE_URL/payment/cancel?transaction_id=$transactionId"
 
         val body = JSONObject().apply {
             put("transaction_id", transactionId)

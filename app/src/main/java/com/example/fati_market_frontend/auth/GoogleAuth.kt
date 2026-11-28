@@ -61,7 +61,7 @@ val googleSignInConfigured: Boolean get() = GOOGLE_WEB_CLIENT_ID.isNotBlank()
 
 private const val TAG = "FatiGoogleAuth"
 
-private const val API = "https://fati-api.alertaraqc.com/api"
+private const val API = com.fati_market.MarketplaceApi.BASE_URL
 
 private val googleHttpClient: OkHttpClient = OkHttpClient.Builder()
     .connectTimeout(30, TimeUnit.SECONDS)

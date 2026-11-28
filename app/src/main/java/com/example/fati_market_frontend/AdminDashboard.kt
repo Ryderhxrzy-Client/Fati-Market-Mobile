@@ -274,9 +274,9 @@ private val adminHttpClient = OkHttpClient.Builder()
 
 private fun fetchStudents(token: String, status: String? = null): List<Student> {
     val url = if (status != null)
-        "https://fati-api.alertaraqc.com/api/admin/students?status=$status"
+        "${MarketplaceApi.BASE_URL}/admin/students?status=$status"
     else
-        "https://fati-api.alertaraqc.com/api/admin/students"
+        "${MarketplaceApi.BASE_URL}/admin/students"
 
     val request = Request.Builder()
         .url(url)
@@ -307,7 +307,7 @@ private fun updateStudentStatus(
         append("}")
     }
     val request = Request.Builder()
-        .url("https://fati-api.alertaraqc.com/api/admin/students/$userId/$action")
+        .url("${MarketplaceApi.BASE_URL}/admin/students/$userId/$action")
         .header("Authorization", "Bearer $token")
         .header("Content-Type", "application/json")
         .header("Accept", "application/json")
@@ -330,7 +330,7 @@ private fun uploadProfilePicture(token: String, file: File, mimeType: String = "
         .build()
 
     val request = Request.Builder()
-        .url("https://fati-api.alertaraqc.com/api/profile/picture")
+        .url("${MarketplaceApi.BASE_URL}/profile/picture")
         .header("Authorization", "Bearer $token")
         .header("Accept", "application/json")
         .post(requestBody)
@@ -2275,7 +2275,7 @@ private fun AdminHomeContent(
         try {
             val data = withContext(Dispatchers.IO) {
                 val request = Request.Builder()
-                    .url("https://fati-api.alertaraqc.com/api/admin/dashboard")
+                    .url("${MarketplaceApi.BASE_URL}/admin/dashboard")
                     .header("Authorization", "Bearer $token")
                     .header("Accept", "application/json")
                     .get()
@@ -2707,7 +2707,7 @@ internal data class ChatMessage(
 
 private fun fetchConversations(token: String): List<Conversation> {
     val request = Request.Builder()
-        .url("https://fati-api.alertaraqc.com/api/conversations")
+        .url("${MarketplaceApi.BASE_URL}/conversations")
         .header("Authorization", "Bearer $token")
         .header("Accept", "application/json")
         .get()
@@ -2772,7 +2772,7 @@ private fun fetchConversations(token: String): List<Conversation> {
  * caller can display a meaningful error (instead of silently returning null).
  */
 private fun fetchMessages(token: String, itemId: Int, otherUserId: Int = 0): ChatThread {
-    val base = "https://fati-api.alertaraqc.com/api/messages/$itemId"
+    val base = "${MarketplaceApi.BASE_URL}/messages/$itemId"
     val url  = if (otherUserId != 0) "$base?other_user_id=$otherUserId" else base
     Log.d("FetchMessages", "URL: $url, itemId: $itemId, otherUserId: $otherUserId")
     val request = Request.Builder()
@@ -2885,7 +2885,7 @@ private fun sendMessage(
         replyToMessageId?.let { put("reply_to_message_id", it) }
     }.toString()
     val request = Request.Builder()
-        .url("https://fati-api.alertaraqc.com/api/messages/$itemId")
+        .url("${MarketplaceApi.BASE_URL}/messages/$itemId")
         .header("Authorization", "Bearer $token")
         .header("Accept", "application/json")
         .post(json.toRequestBody("application/json".toMediaType()))
@@ -2913,7 +2913,7 @@ private fun updateConversationSettings(
         isArchived?.let { put("is_archived", it) }
     }.toString()
     val request = Request.Builder()
-        .url("https://fati-api.alertaraqc.com/api/conversations/$itemId/$otherUserId")
+        .url("${MarketplaceApi.BASE_URL}/conversations/$itemId/$otherUserId")
         .header("Authorization", "Bearer $token")
         .header("Accept", "application/json")
         .patch(json.toRequestBody("application/json".toMediaType()))
@@ -2926,7 +2926,7 @@ private fun updateConversationSettings(
 /** "Delete for me": hides the thread's history for this person only. */
 private fun clearConversation(token: String, itemId: Int, otherUserId: Int): Boolean {
     val request = Request.Builder()
-        .url("https://fati-api.alertaraqc.com/api/conversations/$itemId/$otherUserId")
+        .url("${MarketplaceApi.BASE_URL}/conversations/$itemId/$otherUserId")
         .header("Authorization", "Bearer $token")
         .header("Accept", "application/json")
         .delete()
@@ -2947,7 +2947,7 @@ private fun sendPointsToUser(token: String, userId: Int, points: Int, reason: St
         }
     }.toString()
     val request = Request.Builder()
-        .url("https://fati-api.alertaraqc.com/api/admin/send-points")
+        .url("${MarketplaceApi.BASE_URL}/admin/send-points")
         .header("Authorization", "Bearer $token")
         .header("Content-Type", "application/json")
         .post(json.toRequestBody("application/json".toMediaType()))
@@ -2968,7 +2968,7 @@ private fun sendPointsToUser(token: String, userId: Int, points: Int, reason: St
 
 private fun checkPointsStatus(token: String, itemId: Int): Boolean {
     val request = Request.Builder()
-        .url("https://fati-api.alertaraqc.com/api/admin/item/$itemId/points-status")
+        .url("${MarketplaceApi.BASE_URL}/admin/item/$itemId/points-status")
         .header("Authorization", "Bearer $token")
         .header("Accept", "application/json")
         .get()
@@ -2996,7 +2996,7 @@ private fun insertTransaction(token: String, itemId: Int, points: Int, reason: S
         put("reason", reason)
     }.toString()
     val request = Request.Builder()
-        .url("https://fati-api.alertaraqc.com/api/transactions")
+        .url("${MarketplaceApi.BASE_URL}/transactions")
         .header("Authorization", "Bearer $token")
         .header("Content-Type", "application/json")
         .post(json.toRequestBody("application/json".toMediaType()))
@@ -3014,7 +3014,7 @@ private fun insertAdminTransaction(token: String, itemId: Int, points: Int, reas
         put("reason", reason)
     }.toString()
     val request = Request.Builder()
-        .url("https://fati-api.alertaraqc.com/api/transactions")
+        .url("${MarketplaceApi.BASE_URL}/transactions")
         .header("Authorization", "Bearer $token")
         .header("Content-Type", "application/json")
         .post(json.toRequestBody("application/json".toMediaType()))
@@ -3026,7 +3026,7 @@ private fun insertAdminTransaction(token: String, itemId: Int, points: Int, reas
 
 private fun markMessagesRead(token: String, itemId: Int): Boolean {
     val request = Request.Builder()
-        .url("https://fati-api.alertaraqc.com/api/messages/$itemId/read")
+        .url("${MarketplaceApi.BASE_URL}/messages/$itemId/read")
         .header("Authorization", "Bearer $token")
         .header("Accept", "application/json")
         .post("{}".toRequestBody("application/json".toMediaType()))
@@ -3894,9 +3894,9 @@ private fun ChatDetailContent(
     fun markItemAction(action: String) {
         isProcessing = true
         val endpoint = if (action == "sold")
-            "https://fati-api.alertaraqc.com/api/admin/mark-as-sold"
+            "${MarketplaceApi.BASE_URL}/admin/mark-as-sold"
         else
-            "https://fati-api.alertaraqc.com/api/admin/mark-as-reserved"
+            "${MarketplaceApi.BASE_URL}/admin/mark-as-reserved"
 
         scope.launch {
             try {
@@ -7556,7 +7556,7 @@ fun AdminPageHeader(
 
 private fun fetchChatItem(token: String, itemId: Int): ChatItem? {
     val request = Request.Builder()
-        .url("https://fati-api.alertaraqc.com/api/items/$itemId")
+        .url("${MarketplaceApi.BASE_URL}/items/$itemId")
         .header("Authorization", "Bearer $token")
         .header("Accept", "application/json")
         .get()
@@ -7595,7 +7595,7 @@ fun performLogout(token: String): Boolean {
         )
 
         val unregister = Request.Builder()
-            .url("https://fati-api.alertaraqc.com/api/device-tokens")
+            .url("${MarketplaceApi.BASE_URL}/device-tokens")
             .header("Authorization", "Bearer $token")
             .header("Accept", "application/json")
             .method(
@@ -7610,7 +7610,7 @@ fun performLogout(token: String): Boolean {
 
     return try {
         val request = Request.Builder()
-            .url("https://fati-api.alertaraqc.com/api/logout")
+            .url("${MarketplaceApi.BASE_URL}/logout")
             .header("Authorization", "Bearer $token")
             .header("Accept", "application/json")
             .header("Content-Type", "application/json")
@@ -7626,7 +7626,7 @@ fun performLogout(token: String): Boolean {
 // Get all information of items base on status (admin endpoint — returns all users' items)
 private fun fetchItems(token: String, status: String): List<Item> {
     val request = Request.Builder()
-        .url("https://fati-api.alertaraqc.com/api/admin/items?status=$status")
+        .url("${MarketplaceApi.BASE_URL}/admin/items?status=$status")
         .header("Authorization", "Bearer $token")
         .header("Accept", "application/json")
         .get()
@@ -7653,7 +7653,7 @@ private fun updateItemStatus(token: String, itemId: Int, status: String): Pair<B
         .addFormDataPart("status", status)
         .build()
     val request = Request.Builder()
-        .url("https://fati-api.alertaraqc.com/api/items/$itemId")
+        .url("${MarketplaceApi.BASE_URL}/items/$itemId")
         .header("Authorization", "Bearer $token")
         .header("Accept", "application/json")
         .post(body)
@@ -7709,7 +7709,7 @@ internal fun updateAdminItem(
     }
 
     val request = Request.Builder()
-        .url("https://fati-api.alertaraqc.com/api/admin/items/$itemId")
+        .url("${MarketplaceApi.BASE_URL}/admin/items/$itemId")
         .header("Authorization", "Bearer $token")
         .header("Accept", "application/json")
         .post(body.build())
@@ -7771,7 +7771,7 @@ private fun PointsTransactionContent(
 
                 val responseData = withContext(Dispatchers.IO) {
                     val request = Request.Builder()
-                        .url("https://fati-api.alertaraqc.com$endpoint")
+                        .url("${MarketplaceApi.HOST_URL}$endpoint")
                         .header("Authorization", "Bearer $token")
                         .header("Accept", "application/json")
                         .get()
@@ -7925,7 +7925,7 @@ private fun TransactionsContent(
 
                 val responseData = withContext(Dispatchers.IO) {
                     val request = Request.Builder()
-                        .url("https://fati-api.alertaraqc.com$endpoint")
+                        .url("${MarketplaceApi.HOST_URL}$endpoint")
                         .header("Authorization", "Bearer $token")
                         .header("Accept", "application/json")
                         .get()
@@ -8158,7 +8158,7 @@ private fun ProfitSummaryContent(
 
                 val responseData = withContext(Dispatchers.IO) {
                     val request = Request.Builder()
-                        .url("https://fati-api.alertaraqc.com/api/admin/transactions/profit-summary")
+                        .url("${MarketplaceApi.BASE_URL}/admin/transactions/profit-summary")
                         .header("Authorization", "Bearer $token")
                         .header("Accept", "application/json")
                         .get()
@@ -8335,7 +8335,7 @@ private fun SalesReportContent(
 
                 val responseData = withContext(Dispatchers.IO) {
                     val request = Request.Builder()
-                        .url("https://fati-api.alertaraqc.com/api/admin/reports/sales")
+                        .url("${MarketplaceApi.BASE_URL}/admin/reports/sales")
                         .header("Authorization", "Bearer $token")
                         .header("Accept", "application/json")
                         .get()
@@ -8551,7 +8551,7 @@ private fun ProfitReportContent(
 
                 val responseData = withContext(Dispatchers.IO) {
                     val request = Request.Builder()
-                        .url("https://fati-api.alertaraqc.com/api/admin/reports/profit")
+                        .url("${MarketplaceApi.BASE_URL}/admin/reports/profit")
                         .header("Authorization", "Bearer $token")
                         .header("Accept", "application/json")
                         .get()
@@ -8757,7 +8757,7 @@ private fun CategoryReportContent(
 
                 val responseData = withContext(Dispatchers.IO) {
                     val request = Request.Builder()
-                        .url("https://fati-api.alertaraqc.com/api/admin/reports/categories")
+                        .url("${MarketplaceApi.BASE_URL}/admin/reports/categories")
                         .header("Authorization", "Bearer $token")
                         .header("Accept", "application/json")
                         .get()
@@ -8957,7 +8957,7 @@ private fun UserReportContent(
 
                 val responseData = withContext(Dispatchers.IO) {
                     val request = Request.Builder()
-                        .url("https://fati-api.alertaraqc.com/api/admin/reports/users")
+                        .url("${MarketplaceApi.BASE_URL}/admin/reports/users")
                         .header("Authorization", "Bearer $token")
                         .header("Accept", "application/json")
                         .get()

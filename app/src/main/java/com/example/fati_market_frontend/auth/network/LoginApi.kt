@@ -20,7 +20,7 @@ fun loginUser(email: String, password: String): Triple<Boolean, String, String?>
     val requestBody = json.toRequestBody("application/json".toMediaType())
 
     val request = Request.Builder()
-        .url("https://fati-api.alertaraqc.com/api/login")
+        .url("${com.fati_market.MarketplaceApi.BASE_URL}/login")
         .header("Accept", "application/json")
         .header("Content-Type", "application/json")
         .header("X-Requested-With", "XMLHttpRequest")

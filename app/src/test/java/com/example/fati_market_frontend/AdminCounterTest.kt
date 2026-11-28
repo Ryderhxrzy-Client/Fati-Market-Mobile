@@ -28,7 +28,7 @@ class AdminCounterTest {
 
     @Test
     fun `a counter handoff link resolves to the item code inside it`() {
-        val link = "https://fati.alertaraqc.com/turnover/FMITEM1.96.1ef1b60622ac207d?k=DfT7qsm2"
+        val link = "https://fati-market-website-production-lzkaic.laravel.cloud/turnover/FMITEM1.96.1ef1b60622ac207d?k=DfT7qsm2"
 
         assertEquals("FMITEM1.96.1ef1b60622ac207d", AdminCounter.normalize(link))
     }
@@ -37,7 +37,7 @@ class AdminCounterTest {
     fun `an order pickup link resolves to the order code inside it`() {
         assertEquals(
             "FMQR1.15.9f2c1a0b",
-            AdminCounter.normalize("https://fati.alertaraqc.com/pickup/FMQR1.15.9f2c1a0b"),
+            AdminCounter.normalize("https://fati-market-website-production-lzkaic.laravel.cloud/pickup/FMQR1.15.9f2c1a0b"),
         )
     }
 
