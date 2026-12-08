@@ -291,6 +291,27 @@ internal object MarketplaceApi {
     fun fetchReceipt(token: String, transactionId: Int): Result<Receipt> =
         get(token, "/transactions/$transactionId/receipt") { parseReceipt(it) }
 
+    fun submitTransactionReview(
+        token: String,
+        transactionId: Int,
+        rating: Int,
+        comment: String,
+    ): Result<TransactionReview> {
+        val body = JSONObject().apply {
+            put("rating", rating.coerceIn(1, 5))
+            if (comment.isNotBlank()) put("comment", comment.trim())
+        }
+        return post(token, "/transactions/$transactionId/review", body) { json ->
+            parseTransactionReview(json.optJSONObject("data"))
+                ?: throw IllegalStateException("Server did not return the saved review.")
+        }
+    }
+
+    fun fetchStoreReviews(token: String, ratingFilter: Int? = null): Result<ReviewsSummary> {
+        val query = if (ratingFilter != null && ratingFilter in 1..5) "?rating=$ratingFilter" else ""
+        return get(token, "/reviews$query") { parseReviewsSummary(it) }
+    }
+
     /**
      * The order a chat thread is about, if there is a live one.
      *

@@ -464,6 +464,11 @@ internal fun ItemDetailScreen(
 
                             SoftDivider()
 
+                            // ── Verified buyer reviews ────────────────────────
+                            BuyerReviewsSection(token = token)
+
+                            SoftDivider()
+
                             // ── Send message ──────────────────────────────────
                             Text("Ask Ofelia's Store", style = MaterialTheme.typography.titleMedium)
                             Text(

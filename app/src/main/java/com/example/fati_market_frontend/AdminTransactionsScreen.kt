@@ -440,6 +440,13 @@ private fun AdminTransactionCard(
                         icon = Icons.Filled.Receipt,
                     )
                 }
+
+                transaction.review?.let { review ->
+                    OrderReviewCard(
+                        review = review,
+                        label = "Buyer review",
+                    )
+                }
             }
         }
 

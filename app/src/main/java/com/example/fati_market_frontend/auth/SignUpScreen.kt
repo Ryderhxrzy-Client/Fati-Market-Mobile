@@ -19,11 +19,17 @@ import androidx.compose.material.icons.filled.Verified
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.withStyle
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -39,7 +45,8 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.fati_market.auth.network.registerUser
-import com.fati_market.ui.components.InfoBanner
+import com.fati_market.ui.components.InfoBanner
+
 import com.fati_market.ui.components.PasswordRequirementsList
 import com.fati_market.ui.components.PasswordRequirementsList
 import com.fati_market.ui.components.MarketTextField
@@ -66,6 +73,8 @@ fun SignUpScreen(navController: NavController) {
     var passwordConfirmation by remember { mutableStateOf("") }
     var passwordVisible by remember { mutableStateOf(false) }
     var confirmPasswordVisible by remember { mutableStateOf(false) }
+    var acceptedTerms by remember { mutableStateOf(false) }
+    var showTermsDialog by remember { mutableStateOf(false) }
 
     // OTP state
     var isVerifyingOtp by remember { mutableStateOf(false) }
@@ -85,6 +94,18 @@ fun SignUpScreen(navController: NavController) {
         navController.navigate(destination) {
             popUpTo("login") { inclusive = true }
         }
+    }
+
+    // ── Terms and Conditions Dialog ──────────────────────────────────────────
+    if (showTermsDialog) {
+        TermsAndConditionsDialog(
+            onDismiss = { showTermsDialog = false },
+            onAccept = {
+                acceptedTerms = true
+                showTermsDialog = false
+                errorMessage = null
+            },
+        )
     }
 
     // ── Success Dialog ────────────────────────────────────────────────────────
@@ -246,11 +267,72 @@ fun SignUpScreen(navController: NavController) {
                 InfoBanner(text = msg, tone = StatusTone.Danger, icon = Icons.Filled.ErrorOutline)
             }
 
-            Spacer(Modifier.height(Spacing.xl))
+            Spacer(Modifier.height(Spacing.lg))
+
+            // ── Terms and Conditions Agreement ──────────────────────────
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = MaterialTheme.shapes.small,
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+            ) {
+                Column(
+                    modifier = Modifier.padding(Spacing.sm),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.xs),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.Top,
+                    ) {
+                        Checkbox(
+                            checked = acceptedTerms,
+                            onCheckedChange = {
+                                acceptedTerms = it
+                                errorMessage = null
+                            },
+                        )
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(top = 10.dp, end = Spacing.xs),
+                            verticalArrangement = Arrangement.spacedBy(Spacing.xxs),
+                        ) {
+                            Text(
+                                text = buildAnnotatedString {
+                                    append("I have read and agree to the ")
+                                    withStyle(
+                                        SpanStyle(
+                                            color = MaterialTheme.colorScheme.primary,
+                                            fontWeight = FontWeight.SemiBold,
+                                            textDecoration = TextDecoration.Underline,
+                                        ),
+                                    ) {
+                                        append("Terms and Conditions")
+                                    }
+                                    append(" and the Privacy Notice.")
+                                },
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.clickable { showTermsDialog = true },
+                            )
+                            Text(
+                                text = "Tap to read full Terms and Conditions (including Refund Policy & Privacy Notice)",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier
+                                    .clickable { showTermsDialog = true }
+                                    .padding(vertical = 2.dp),
+                            )
+                        }
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(Spacing.lg))
 
             // ── Register Button ──────────────────────────────────────────
             PrimaryButton(
                 text = "Create account",
+                enabled = acceptedTerms && !isLoading,
                 loading = isLoading,
                 modifier = Modifier.fillMaxWidth(),
                 onClick = {
@@ -305,7 +387,7 @@ fun SignUpScreen(navController: NavController) {
             // ── Google One-Tap ───────────────────────────────────────────
             GoogleButton(
                 text = "Sign up with Google",
-                enabled = !isLoading && googleSignInConfigured,
+                enabled = acceptedTerms && !isLoading && googleSignInConfigured,
                 onClick = {
                     scope.launch {
                         errorMessage = null

@@ -347,6 +347,8 @@ internal data class MarketTransaction(
     val refundReference: String? = null,
     val refundedAt: String? = null,
     val canRefund: Boolean = false,
+    val review: TransactionReview? = null,
+    val canReview: Boolean = false,
 ) {
     val awaitingProofReview: Boolean get() = paymentStatus == "proof_submitted"
     val isTerminal: Boolean get() = status in listOf("completed", "cancelled", "rejected")
@@ -444,6 +446,8 @@ internal fun parseTransaction(obj: JSONObject): MarketTransaction {
         refundReference = str("refund_reference"),
         refundedAt = str("refunded_at"),
         canRefund = obj.optBoolean("can_refund", false),
+        review = parseTransactionReview(obj.optJSONObject("review")),
+        canReview = obj.optBoolean("can_review", false),
     )
 }
 
@@ -474,6 +478,8 @@ internal data class Receipt(
     val storeName: String,
     val buyerName: String,
     val buyerEmail: String,
+    val sellerName: String = "",
+    val sellerEmail: String = "",
     val itemTitle: String,
     val itemPhoto: String?,
     val subtotal: String,
@@ -493,6 +499,7 @@ internal data class Receipt(
 internal fun parseReceipt(json: JSONObject): Receipt {
     val d = json.optJSONObject("data") ?: json
     val buyer = d.optJSONObject("buyer")
+    val seller = d.optJSONObject("seller")
     val item = d.optJSONObject("item")
 
     fun str(key: String): String? =
@@ -506,6 +513,8 @@ internal fun parseReceipt(json: JSONObject): Receipt {
         storeName = d.optString("store_name", "Ofelia Store"),
         buyerName = buyer?.optString("name").orEmpty(),
         buyerEmail = buyer?.optString("email").orEmpty(),
+        sellerName = seller?.optString("name")?.takeIf { it != "null" }.orEmpty(),
+        sellerEmail = seller?.optString("email")?.takeIf { it != "null" }.orEmpty(),
         itemTitle = item?.optString("title").orEmpty(),
         itemPhoto = item?.optString("photo")?.takeIf { it.isNotBlank() && it != "null" },
         subtotal = d.optString("subtotal", "0.00"),
@@ -520,6 +529,68 @@ internal fun parseReceipt(json: JSONObject): Receipt {
         paymentStatus = d.optString("payment_status"),
         pickupDate = str("pickup_date"),
         pickupDateFormatted = str("pickup_date_formatted"),
+    )
+}
+
+/** A buyer's rating and comment on a completed transaction. */
+internal data class TransactionReview(
+    val reviewId: Int,
+    val transactionId: Int,
+    val itemId: Int,
+    val itemTitle: String,
+    val itemPhoto: String?,
+    val rating: Int,
+    val comment: String?,
+    val reviewerName: String,
+    val reviewerPhoto: String?,
+    val createdAt: String?,
+)
+
+internal data class ReviewsSummary(
+    val averageRating: Double,
+    val totalReviews: Int,
+    val breakdown: Map<Int, Int>,
+    val reviews: List<TransactionReview>,
+)
+
+internal fun parseTransactionReview(obj: JSONObject?): TransactionReview? {
+    if (obj == null) return null
+
+    fun str(key: String): String? =
+        obj.optString(key).takeIf { it.isNotBlank() && it != "null" }
+
+    return TransactionReview(
+        reviewId = obj.optInt("review_id"),
+        transactionId = obj.optInt("transaction_id"),
+        itemId = obj.optInt("item_id"),
+        itemTitle = str("item_title") ?: "Item #${obj.optInt("item_id")}",
+        itemPhoto = str("item_photo"),
+        rating = obj.optInt("rating", 5).coerceIn(1, 5),
+        comment = str("comment"),
+        reviewerName = str("reviewer_name") ?: "Verified Buyer",
+        reviewerPhoto = str("reviewer_photo"),
+        createdAt = str("created_at"),
+    )
+}
+
+internal fun parseReviewsSummary(json: JSONObject): ReviewsSummary {
+    val summary = json.optJSONObject("summary")
+    val breakdownObj = summary?.optJSONObject("breakdown")
+    val breakdown = (5 downTo 1).associateWith { star ->
+        breakdownObj?.optInt(star.toString(), 0) ?: 0
+    }
+    val arr = json.optJSONArray("data")
+    val reviews = if (arr != null) {
+        (0 until arr.length()).mapNotNull { parseTransactionReview(arr.optJSONObject(it)) }
+    } else {
+        emptyList()
+    }
+
+    return ReviewsSummary(
+        averageRating = summary?.optDouble("average_rating", 0.0) ?: 0.0,
+        totalReviews = summary?.optInt("total_reviews", reviews.size) ?: reviews.size,
+        breakdown = breakdown,
+        reviews = reviews,
     )
 }
 

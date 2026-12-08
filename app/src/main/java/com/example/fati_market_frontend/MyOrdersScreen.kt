@@ -88,6 +88,7 @@ internal fun MyOrdersContent(
     var openReceiptFor by remember { mutableStateOf<MarketTransaction?>(null) }
     var payingFor by remember { mutableStateOf<MarketTransaction?>(null) }
     var changingPaymentFor by remember { mutableStateOf<MarketTransaction?>(null) }
+    var reviewingFor by remember { mutableStateOf<MarketTransaction?>(null) }
     var selectedTab by remember { mutableStateOf(OrderFilter.All) }
 
     LaunchedEffect(refreshKey) {
@@ -140,6 +141,25 @@ internal fun MyOrdersContent(
                 changingPaymentFor = null
                 orders = orders.map { if (it.transactionId == updated.transactionId) updated else it }
                 Toast.makeText(context, "Payment method updated.", Toast.LENGTH_SHORT).show()
+            },
+        )
+    }
+
+    reviewingFor?.let { order ->
+        WriteReviewDialog(
+            order = order,
+            token = token,
+            onDismiss = { reviewingFor = null },
+            onSubmitted = { savedReview ->
+                reviewingFor = null
+                orders = orders.map {
+                    if (it.transactionId == order.transactionId) {
+                        it.copy(review = savedReview, canReview = false)
+                    } else {
+                        it
+                    }
+                }
+                Toast.makeText(context, "Thank you for your review!", Toast.LENGTH_SHORT).show()
             },
         )
     }
@@ -258,6 +278,7 @@ internal fun MyOrdersContent(
                                         }
                                     },
                                     onChangePayment = { changingPaymentFor = order },
+                                    onWriteReview = { reviewingFor = order },
                                 )
                             }
 
@@ -303,6 +324,7 @@ private fun OrderHistoryCard(
     onViewReceipt: () -> Unit,
     onPay: () -> Unit,
     onChangePayment: () -> Unit,
+    onWriteReview: () -> Unit,
     onOpenChat: (() -> Unit)? = null,
 ) {
     val accents = LocalMarketAccents.current
@@ -566,6 +588,23 @@ private fun OrderHistoryCard(
             )
         }
 
+        // Shopee-style review & rating once the transaction is completed.
+        if (order.status == "completed") {
+            if (order.review != null) {
+                OrderReviewCard(
+                    review = order.review,
+                    label = "Your review",
+                )
+            } else {
+                PrimaryButton(
+                    text = "Rate & review",
+                    onClick = onWriteReview,
+                    modifier = Modifier.fillMaxWidth(),
+                    icon = Icons.Filled.RateReview,
+                )
+            }
+        }
+
         // Proof the item actually changed hands: the photograph Ofelia takes at
         // the counter. The buyer's copy of it, so they can see who collected
         // their order - and have something to point at if it was not them.
@@ -824,19 +863,42 @@ internal fun ReceiptDialog(
                                 SoftDivider()
 
                                 // -- Who / when ----------------------------
-                                Overline("Issued to")
+                                Overline("Buyer (Issued to)")
                                 Text(
                                     r.buyerName.ifBlank { r.buyerEmail },
                                     style = MaterialTheme.typography.bodyLarge,
                                 )
-                                if (r.buyerName.isNotBlank()) {
+                                if (r.buyerName.isNotBlank() && r.buyerEmail.isNotBlank() && r.buyerName != r.buyerEmail) {
                                     Text(
                                         r.buyerEmail,
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
                                 }
+
+                                Spacer(Modifier.height(Spacing.sm))
+
+                                val sellerDisplay = r.sellerName.ifBlank { r.sellerEmail.ifBlank { r.storeName } }
+                                Overline("Seller (Original owner)")
+                                Text(
+                                    sellerDisplay,
+                                    style = MaterialTheme.typography.bodyLarge,
+                                )
+                                if (r.sellerEmail.isNotBlank() && r.sellerEmail != sellerDisplay) {
+                                    Text(
+                                        r.sellerEmail,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                                Text(
+                                    "Facilitated via ${r.storeName}",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+
                                 Dates.full(r.issuedAt)?.let {
+                                    Spacer(Modifier.height(Spacing.xs))
                                     Text(
                                         it,
                                         style = MaterialTheme.typography.bodySmall,

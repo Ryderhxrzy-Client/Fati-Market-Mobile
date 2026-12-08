@@ -113,13 +113,25 @@ internal object ReceiptPdf {
 
         // ── Parties ─────────────────────────────────────────────────────
         y += 28f
-        canvas.drawText("ISSUED TO", MARGIN, y, muted)
+        canvas.drawText("BUYER (ISSUED TO)", MARGIN, y, muted)
         y += 16f
         canvas.drawText(receipt.buyerName.ifBlank { receipt.buyerEmail }, MARGIN, y, body)
-        if (receipt.buyerName.isNotBlank()) {
+        if (receipt.buyerName.isNotBlank() && receipt.buyerEmail.isNotBlank() && receipt.buyerName != receipt.buyerEmail) {
             y += 15f
             canvas.drawText(receipt.buyerEmail, MARGIN, y, muted)
         }
+
+        val sellerDisplay = receipt.sellerName.ifBlank { receipt.sellerEmail.ifBlank { receipt.storeName } }
+        y += 22f
+        canvas.drawText("SELLER (ORIGINAL OWNER)", MARGIN, y, muted)
+        y += 16f
+        canvas.drawText(sellerDisplay, MARGIN, y, body)
+        if (receipt.sellerEmail.isNotBlank() && receipt.sellerEmail != sellerDisplay) {
+            y += 15f
+            canvas.drawText(receipt.sellerEmail, MARGIN, y, muted)
+        }
+        y += 14f
+        canvas.drawText("Facilitated via ${receipt.storeName}", MARGIN, y, muted)
 
         receipt.issuedAt?.let {
             y += 20f
