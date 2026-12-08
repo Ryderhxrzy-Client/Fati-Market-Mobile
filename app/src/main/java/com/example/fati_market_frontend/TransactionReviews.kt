@@ -40,9 +40,10 @@ import kotlinx.coroutines.withContext
 import java.util.Locale
 
 private val StarGold = Color(0xFFF59E0B)
+private val StarInactive = Color(0xFF9CA3AF)
 
 private val QUICK_REVIEW_TAGS = listOf(
-    "Great condition!",
+    "Great condition",
     "Smooth pickup at Ofelia's Store",
     "Worth the price",
     "Accurate description",
@@ -73,7 +74,7 @@ internal fun RatingStarsRow(
             Icon(
                 imageVector = if (i <= rating) Icons.Filled.Star else Icons.Outlined.StarBorder,
                 contentDescription = null,
-                tint = if (i <= rating) StarGold else MaterialTheme.colorScheme.outlineVariant,
+                tint = if (i <= rating) StarGold else StarInactive,
                 modifier = Modifier.size(starSize),
             )
         }
@@ -249,7 +250,7 @@ internal fun WriteReviewDialog(
                                 Icon(
                                     imageVector = if (star <= rating) Icons.Filled.Star else Icons.Outlined.StarBorder,
                                     contentDescription = "$star star",
-                                    tint = if (star <= rating) StarGold else MaterialTheme.colorScheme.outlineVariant,
+                                    tint = if (star <= rating) StarGold else StarInactive,
                                     modifier = Modifier.size(34.dp),
                                 )
                             }
@@ -275,7 +276,9 @@ internal fun WriteReviewDialog(
                             modifier = Modifier
                                 .clip(CircleShape)
                                 .clickable(enabled = !submitting) {
-                                    comment = if (comment.isBlank()) tag else "${comment.trim()} $tag"
+                                    val trimmed = comment.trim().trimEnd(',').trimEnd()
+                                    val next = if (trimmed.isEmpty()) tag else "$trimmed, $tag"
+                                    if (next.length <= 1000) comment = next
                                 },
                         ) {
                             Text(
